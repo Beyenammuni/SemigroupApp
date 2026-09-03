@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/Semigroup/">
+    <File Path=".dockerignore" />
+    <File Path=".env" />
+    <File Path=".env.example" />
+    <File Path=".gitignore" />
+    <File Path="docker-compose.yml" />
+    <File Path="Dockerfile" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/SemigroupApp.Api/SemigroupApp.Api.csproj" />
+    <Project Path="src/SemigroupApp.Application/SemigroupApp.Application.csproj" />
+    <Project Path="src/SemigroupApp.Domain/SemigroupApp.Domain.csproj" />
+    <Project Path="src/SemigroupApp.Infrastructure/SemigroupApp.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SemigroupApp.UnitTests/SemigroupApp.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.git/
+**/.gitignore
+**/node_modules/
+**/TestResults/
+*.user
+*.suo
+
+appsettings.Development.json
+appsettings.Staging.json
+appsettings.Production.json

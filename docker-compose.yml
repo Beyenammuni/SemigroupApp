@@ -1,0 +1,26 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: semigroupapp-api
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=host.docker.internal,1433;Database=SemigroupAppDb;User Id=SemigroupAppDocker;Password=bayan123;TrustServerCertificate=True;"
+
+      Jwt__Key: "au9fJ06OjGPtA9gi5LsEedNlI+dqFLGSlWr0iWjgGVBWG0okEy5Emqx+ruppHsIfsi92TqgnvYiiRB60b8vITA=="
+      Jwt__Issuer: "SemigroupApp"
+      Jwt__Audience: "SemigroupAppClient"
+      Jwt__AccessTokenExpirationMinutes: "60"
+      Jwt__RefreshTokenExpirationDays: "7"
+      ADMIN_USERNAME: "admin"
+      ADMIN_EMAIL: "admin@semigroupapp.com"
+      ADMIN_PASSWORD: "Admin12345!"
+      RESEND_API_KEY: "re_NYT78nn7_RxWmj8YPopYAqDLEATkT4afo"
+
+    restart: unless-stopped
