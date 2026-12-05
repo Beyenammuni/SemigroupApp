@@ -11,7 +11,11 @@ public sealed record ClassificationDecision(
     long? WitnessValue = null,
     long? WitnessX = null,
     long? WitnessY = null,
-    int? WitnessIndex = null);
+    int? WitnessIndex = null,
+    long? WitnessComplement = null,
+    long? WitnessGcd = null,
+    long? WitnessRequiredValue = null,
+    IReadOnlyList<long>? WitnessValues = null);
 
 public sealed record NumericalSemigroupClassifications(
     ClassificationDecision Symmetric,
@@ -50,7 +54,8 @@ public static class NumericalSemigroupClassifier
             if (complement >= 0 && !Contains(s, complement))
                 return new(false,
                     $"Not symmetric: both {gap} and F-gap={complement} are gaps.",
-                    WitnessValue: gap);
+                    WitnessValue: gap,
+                    WitnessComplement: complement);
         }
 
         return new(true, "Symmetric: every gap h has F-h in the semigroup.");
@@ -77,7 +82,8 @@ public static class NumericalSemigroupClassifier
             if (complement >= 0 && !Contains(s, complement))
                 return new(false,
                     $"The gap {gap} has a gap complement {complement}, other than the permitted midpoint.",
-                    WitnessValue: gap);
+                    WitnessValue: gap,
+                    WitnessComplement: complement);
         }
 
         return new(true, $"Pseudo-symmetric: F is even, F/2={midpoint} is the unique unpaired gap.");
@@ -132,7 +138,9 @@ public static class NumericalSemigroupClassifier
             if (!Contains(s, required))
                 return new(false,
                     $"Saturated condition fails at s={value}: dS(s)={gcd}, but s+dS(s)={required} is not in S.",
-                    WitnessValue: value);
+                    WitnessValue: value,
+                    WitnessGcd: gcd,
+                    WitnessRequiredValue: required);
         }
 
         // dS(s) is constant between consecutive minimal generators. The
@@ -152,7 +160,9 @@ public static class NumericalSemigroupClassifier
             if (!Contains(s, required))
                 return new(false,
                     $"Saturated condition fails at s={value}: dS(s)={gcd}, but s+dS(s)={required} is not in S.",
-                    WitnessValue: value);
+                    WitnessValue: value,
+                    WitnessGcd: gcd,
+                    WitnessRequiredValue: required);
         }
 
         return new(true, "Saturated: every positive s<c in S satisfies s+dS(s) in S.");
@@ -168,7 +178,8 @@ public static class NumericalSemigroupClassifier
             ? new(true, "Perfect: there are no isolated gaps.")
             : new(false,
                 $"Not perfect: isolated gaps are {string.Join(", ", isolated)}.",
-                WitnessValue: isolated[0]);
+                WitnessValue: isolated[0],
+                WitnessValues: isolated);
     }
 
     private static ClassificationDecision CheckTelescopic(NumericalSemigroupCore s)
