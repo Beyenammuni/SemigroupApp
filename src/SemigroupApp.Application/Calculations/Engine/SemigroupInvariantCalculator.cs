@@ -48,7 +48,7 @@ public sealed class SemigroupInvariantCalculator
                 }
             }
 
-            if (isMaximal)
+            if (isMaximal && candidate >= _multiplicity)
                 result.Add(checked(candidate - _multiplicity));
         }
 
