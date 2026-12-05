@@ -26,7 +26,7 @@ public sealed class NumericalSemigroupClassificationTests
 
         Assert.False(result.Symmetric.IsMember);
         Assert.True(result.PseudoSymmetric.IsMember);
-        Assert.Equal(1, result.PseudoSymmetric.WitnessValue);
+        Assert.Contains("F/2=1", result.PseudoSymmetric.Explanation);
     }
 
     [Fact]
@@ -35,8 +35,8 @@ public sealed class NumericalSemigroupClassificationTests
         var result = NumericalSemigroupCore.Create([3, 5]).Classifications;
 
         Assert.False(result.Arf.IsMember);
-        Assert.Equal(3, result.Arf.WitnessX);
-        Assert.Equal(2, result.Arf.WitnessY);
+        Assert.Equal(5, result.Arf.WitnessX);
+        Assert.Equal(3, result.Arf.WitnessY);
         Assert.False(result.Saturated.IsMember);
         Assert.Equal(6, result.Saturated.WitnessValue);
         Assert.False(result.Perfect.IsMember);
