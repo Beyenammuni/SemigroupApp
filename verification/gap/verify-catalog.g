@@ -48,6 +48,7 @@ while true do
         String(IsSymmetric(S)),
         String(IsPseudoSymmetric(S)),
         String(IsMED(S)),
+        String(ForAll(Filtered(Gaps(S), h -> h > 0), h -> not (h - 1 in S and h + 1 in S))),
         String(IsArf(S)),
         String(IsSaturated(S)),
         String(IsTelescopic(S))
