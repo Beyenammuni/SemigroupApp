@@ -53,8 +53,8 @@ public sealed class SemigroupCatalogAuditorTests
             requirePublishedGenus25Totals: true);
 
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, x => x.Contains("1,179,597"));
-        Assert.Contains(result.Errors, x => x.Contains("467,224"));
+        Assert.Contains(result.Errors, x => x.Contains(SemigroupCatalogAuditor.ExpectedCumulativeCountThrough25.ToString()));
+        Assert.Contains(result.Errors, x => x.Contains(SemigroupCatalogAuditor.ExpectedGenus25Count.ToString()));
     }
 
     [Fact]
