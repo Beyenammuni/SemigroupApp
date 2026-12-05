@@ -118,4 +118,92 @@ public sealed class NumericalSemigroupCoreTests
         Assert.Throws<ArgumentException>(
             () => NumericalSemigroupCore.Create(Array.Empty<long>()));
     }
+    [Fact]
+    public void Create_AperyAndGenusMatchIndependentDynamicProgrammingOracle()
+    {
+        long[][] samples =
+        [
+            [4, 7, 9],
+            [5, 6, 13],
+            [6, 9, 20],
+            [7, 10, 12, 15],
+            [8, 9, 11],
+            [9, 10, 11, 13],
+            [10, 13, 17, 19],
+            [11, 14, 17, 23]
+        ];
+
+        foreach (var generators in samples)
+        {
+            var core = NumericalSemigroupCore.Create(generators);
+            var expectedApery = BuildAperyByDynamicProgramming(generators, core.Multiplicity,
+                core.AperySet.Max());
+
+            Assert.Equal(expectedApery, core.AperySet);
+
+            var expectedGenus = Enumerable.Range(0, checked((int)core.FrobeniusNumber + 1))
+                .LongCount(value => !IsRepresentable(value, generators));
+
+            Assert.Equal(expectedGenus, core.Genus);
+        }
+    }
+
+    private static long[] BuildAperyByDynamicProgramming(
+        IReadOnlyList<long> generators,
+        long multiplicity,
+        long maximum)
+    {
+        var reachable = new bool[checked((int)maximum + 1)];
+        reachable[0] = true;
+
+        for (var value = 0; value < reachable.Length; value++)
+        {
+            if (!reachable[value])
+                continue;
+
+            foreach (var generator in generators)
+            {
+                var next = value + generator;
+                if (next < reachable.Length)
+                    reachable[(int)next] = true;
+            }
+        }
+
+        var apery = Enumerable.Repeat(long.MaxValue, checked((int)multiplicity)).ToArray();
+        for (var value = 0; value < reachable.Length; value++)
+        {
+            if (reachable[value])
+            {
+                var residue = (int)(value % multiplicity);
+                apery[residue] = Math.Min(apery[residue], value);
+            }
+        }
+
+        return apery;
+    }
+
+    private static bool IsRepresentable(long value, IReadOnlyList<long> generators)
+    {
+        if (value < 0)
+            return false;
+
+        var reachable = new bool[checked((int)value + 1)];
+        reachable[0] = true;
+
+        for (var current = 0; current <= value; current++)
+        {
+            if (!reachable[(int)current])
+                continue;
+
+            foreach (var generator in generators)
+            {
+                var next = current + generator;
+                if (next <= value)
+                    reachable[(int)next] = true;
+            }
+        }
+
+        return reachable[(int)value];
+    }
+
 }
