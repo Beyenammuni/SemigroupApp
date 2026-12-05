@@ -29,6 +29,26 @@ public sealed class TypeSequenceCalculatorTests
     }
 
     [Fact]
+    public void Calculate_LiteratureExample_UsesLeftElementIndexIncludingZero()
+    {
+        var semigroup = NumericalSemigroupCore.Create([5, 7, 9]);
+
+        var result = TypeSequenceCalculator.Calculate(semigroup);
+        var sigmaByGap = result.GapTraces.ToDictionary(x => x.Gap, x => x.ThresholdIndex);
+
+        // The published example lists left elements 0,5,7,9,10,12 and
+        // sigma(13,11,8,6,4,3,2,1) = (1,1,2,3,4,5,4,6).
+        Assert.Equal(1, sigmaByGap[13]);
+        Assert.Equal(1, sigmaByGap[11]);
+        Assert.Equal(2, sigmaByGap[8]);
+        Assert.Equal(3, sigmaByGap[6]);
+        Assert.Equal(4, sigmaByGap[4]);
+        Assert.Equal(5, sigmaByGap[3]);
+        Assert.Equal(4, sigmaByGap[2]);
+        Assert.Equal(6, sigmaByGap[1]);
+    }
+
+    [Fact]
     public void Calculate_NaturalNumbers_HasEmptySequence()
     {
         var semigroup = NumericalSemigroupCore.Create([1]);
