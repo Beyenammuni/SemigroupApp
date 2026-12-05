@@ -59,7 +59,7 @@ public static class NumericalSemigroupClassifier
     private static ClassificationDecision CheckPseudoSymmetric(NumericalSemigroupCore s)
     {
         if (s.FrobeniusNumber < 0)
-            return new(true, "The semigroup of all nonnegative integers is symmetric and satisfies the vacuous pseudo-symmetric criterion.");
+            return new(false, "Pseudo-symmetry requires a nonnegative even Frobenius number.");
 
         if (s.FrobeniusNumber % 2 != 0)
             return new(false, "Pseudo-symmetric semigroups require an even Frobenius number.");
