@@ -76,6 +76,28 @@ public sealed class NumericalSemigroupCoreTests
     }
 
     [Fact]
+    public void Create_ThreeFive_ComputesGapsPseudoFrobeniusAndFundamentalGaps()
+    {
+        var core = NumericalSemigroupCore.Create([3, 5]);
+
+        Assert.Equal(new long[] { 1, 2, 4, 7 }, core.Gaps);
+        Assert.Equal(new long[] { 7 }, core.PseudoFrobeniusNumbers);
+        Assert.Equal(new long[] { 4, 7 }, core.FundamentalGaps);
+        Assert.Equal(1, core.Type);
+    }
+
+    [Fact]
+    public void Create_UnitGeneratorHasNoGapsOrPseudoFrobeniusNumbers()
+    {
+        var core = NumericalSemigroupCore.Create([1, 3, 5]);
+
+        Assert.Empty(core.Gaps);
+        Assert.Empty(core.PseudoFrobeniusNumbers);
+        Assert.Empty(core.FundamentalGaps);
+        Assert.Equal(0, core.Type);
+    }
+
+    [Fact]
     public void Create_RejectsGeneratorSetWithGcdGreaterThanOne()
     {
         var exception = Assert.Throws<ArgumentException>(
