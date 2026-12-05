@@ -14,11 +14,17 @@ public static class SemigroupTreeEnumerator
         if (maximumGenus < 0)
             throw new ArgumentOutOfRangeException(nameof(maximumGenus));
 
-        var root = NumericalSemigroupCore.Create([1L]);
+        // Genus zero is N=<1>; the effective-generator tree starts at its
+        // unique genus-one child <2,3> because F(N) is not defined.
+        yield return NumericalSemigroupCore.Create([1L]);
+        if (maximumGenus == 0)
+            yield break;
+
+        var root = NumericalSemigroupCore.Create([2L, 3L]);
         var current = new List<NumericalSemigroupCore> { root };
         yield return root;
 
-        for (var genus = 0; genus < maximumGenus; genus++)
+        for (var genus = 1; genus < maximumGenus; genus++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var next = new List<NumericalSemigroupCore>();
