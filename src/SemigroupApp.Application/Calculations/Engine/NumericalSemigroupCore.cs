@@ -11,11 +11,17 @@ public sealed class NumericalSemigroupCore
     private readonly ReadOnlyCollection<long> _inputGenerators;
     private readonly ReadOnlyCollection<long> _minimalGenerators;
     private readonly ReadOnlyCollection<long> _aperySet;
+    private readonly ReadOnlyCollection<long> _gaps;
+    private readonly ReadOnlyCollection<long> _pseudoFrobeniusNumbers;
+    private readonly ReadOnlyCollection<long> _fundamentalGaps;
 
     private NumericalSemigroupCore(
         long[] inputGenerators,
         long[] minimalGenerators,
         long[] aperySet,
+        long[] gaps,
+        long[] pseudoFrobeniusNumbers,
+        long[] fundamentalGaps,
         long multiplicity,
         long frobeniusNumber,
         long conductor,
@@ -24,6 +30,9 @@ public sealed class NumericalSemigroupCore
         _inputGenerators = Array.AsReadOnly(inputGenerators);
         _minimalGenerators = Array.AsReadOnly(minimalGenerators);
         _aperySet = Array.AsReadOnly(aperySet);
+        _gaps = Array.AsReadOnly(gaps);
+        _pseudoFrobeniusNumbers = Array.AsReadOnly(pseudoFrobeniusNumbers);
+        _fundamentalGaps = Array.AsReadOnly(fundamentalGaps);
         Multiplicity = multiplicity;
         FrobeniusNumber = frobeniusNumber;
         Conductor = conductor;
@@ -41,6 +50,10 @@ public sealed class NumericalSemigroupCore
     /// AperySet[r] is the least element of S congruent to r (mod m).
     /// </summary>
     public IReadOnlyList<long> AperySet => _aperySet;
+    public IReadOnlyList<long> Gaps => _gaps;
+    public IReadOnlyList<long> PseudoFrobeniusNumbers => _pseudoFrobeniusNumbers;
+    public IReadOnlyList<long> FundamentalGaps => _fundamentalGaps;
+    public long Type => _pseudoFrobeniusNumbers.Count;
 
     public long Multiplicity { get; }
     public long FrobeniusNumber { get; }
@@ -103,10 +116,19 @@ public sealed class NumericalSemigroupCore
 
         var genus = genusNumerator / multiplicity;
 
+        var invariants = NumericalSemigroupInvariants.Calculate(
+            apery, calculation.MinimalGenerators, multiplicity, frobenius);
+
+        if (invariants.Gaps.LongLength != genus)
+            throw new InvalidOperationException("The Apéry genus and enumerated gap count disagree.");
+
         return new NumericalSemigroupCore(
             input,
             calculation.MinimalGenerators,
             apery,
+            invariants.Gaps,
+            invariants.PseudoFrobeniusNumbers,
+            invariants.FundamentalGaps,
             multiplicity,
             frobenius,
             conductor,
