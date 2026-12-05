@@ -87,6 +87,19 @@ public sealed class NumericalSemigroupCoreTests
     }
 
     [Fact]
+    public void Create_FundamentalGapsMatchNumericalSgpsReferenceExample()
+    {
+        var core = NumericalSemigroupCore.Create([5, 7, 11]);
+
+        Assert.Equal(
+            new long[] { 1, 2, 3, 4, 6, 8, 9, 13 },
+            core.Gaps);
+        Assert.Equal(
+            new long[] { 6, 8, 9, 13 },
+            core.FundamentalGaps);
+    }
+
+    [Fact]
     public void Create_UnitGeneratorHasNoGapsOrPseudoFrobeniusNumbers()
     {
         var core = NumericalSemigroupCore.Create([1, 3, 5]);
