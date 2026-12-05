@@ -22,8 +22,8 @@ public sealed class SemigroupInvariantCalculatorTests
         var core = NumericalSemigroupCore.Create([6, 10, 15]);
         var calculator = new SemigroupInvariantCalculator(core);
 
-        Assert.Equal(new long[] { 29, 19, 9 }, calculator.GetPseudoFrobeniusNumbers());
-        Assert.Equal(3, calculator.GetTypeValue());
+        Assert.Equal(new long[] { 29 }, calculator.GetPseudoFrobeniusNumbers());
+        Assert.Equal(1, calculator.GetTypeValue());
     }
 
     [Fact]
