@@ -43,6 +43,7 @@ while true do
         String(Type(S)),
         String(AperyList(S)),
         String(GapsOfNumericalSemigroup(S)),
+        String(FundamentalGaps(S)),
         String(PseudoFrobenius(S)),
         String(TypeSequence(S)),
         String(IsSymmetric(S)),
