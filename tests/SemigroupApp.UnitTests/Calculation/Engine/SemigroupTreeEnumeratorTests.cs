@@ -52,4 +52,42 @@ public sealed class SemigroupTreeEnumeratorTests
         Assert.Throws<OperationCanceledException>(() =>
             SemigroupTreeEnumerator.EnumerateThroughGenus(5, cancellation.Token).ToArray());
     }
+    [Fact]
+    public void EnumerateThroughGenus_MatchesPublishedCountsThroughGenusEight()
+    {
+        var rows = SemigroupTreeEnumerator.EnumerateThroughGenus(8).ToArray();
+
+        var expected = new long[] { 1, 1, 2, 4, 7, 12, 23, 39, 67 };
+        for (var genus = 0; genus < expected.Length; genus++)
+            Assert.Equal(expected[genus], rows.LongCount(x => x.Genus == genus));
+
+        var keys = rows.Select(x =>
+            SemigroupCatalogAuditor.CreateCanonicalGeneratorKey(x.MinimalGenerators)).ToArray();
+        Assert.Equal(keys.Length, keys.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void EnumerateThroughGenus_EveryResultHasCoprimeMinimalGenerators()
+    {
+        var rows = SemigroupTreeEnumerator.EnumerateThroughGenus(8).ToArray();
+
+        Assert.All(rows, row =>
+        {
+            Assert.NotEmpty(row.MinimalGenerators);
+            Assert.Equal(1L, row.MinimalGenerators.Aggregate(0L, GreatestCommonDivisor));
+        });
+    }
+
+    private static long GreatestCommonDivisor(long left, long right)
+    {
+        while (right != 0)
+        {
+            var remainder = left % right;
+            left = right;
+            right = remainder;
+        }
+
+        return Math.Abs(left);
+    }
+
 }
