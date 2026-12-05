@@ -55,6 +55,9 @@ public sealed class NumericalSemigroupCore
     public IReadOnlyList<long> FundamentalGaps => _fundamentalGaps;
     public long Type => _pseudoFrobeniusNumbers.Count;
 
+    /// <summary>Evaluates the seven research-defined structural classes.</summary>
+    public NumericalSemigroupClassifications Classifications => NumericalSemigroupClassifier.Classify(this);
+
     public long Multiplicity { get; }
     public long FrobeniusNumber { get; }
     public long Conductor { get; }
