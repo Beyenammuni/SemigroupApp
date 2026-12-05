@@ -1,6 +1,6 @@
-# Independent oracle for exported C# numerical semigroups.
-# Input: one line per semigroup; comma-separated minimal generators.
-# Output: tab-separated values; list-valued fields use commas.
+# Independent GAP oracle for C# numerical-semigroup catalogue exports.
+# Input: catalog-generators.txt, one canonical comma-separated generator list per line.
+# Output: gap-results.tsv, one independently computed record per input row.
 LoadPackage("numericalsgps");
 
 inputPath := "catalog-generators.txt";
@@ -27,15 +27,15 @@ while true do
         continue;
     fi;
 
-    generators := List(SplitString(line, ","), x -> Int(Trim(x)));
-    S := NumericalSemigroup(generators);
-
+    # C# canonical keys contain no spaces, e.g. 5,7,9.
+    generators := List(SplitString(line, ","), Int);
+    S := NumericalSemigroupByGenerators(generators);
     if not IsNumericalSemigroup(S) then
-        Error(Concatenation("Invalid numerical semigroup generators: ", line));
+        Error(Concatenation("Invalid numerical semigroup: ", line));
     fi;
 
     values := [
-        String(generators),
+        JoinStringsWithSeparator(List(generators, String), ","),
         String(Genus(S)),
         String(Multiplicity(S)),
         String(FrobeniusNumber(S)),
