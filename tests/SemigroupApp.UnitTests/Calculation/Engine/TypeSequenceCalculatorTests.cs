@@ -1,6 +1,6 @@
 using SemigroupApp.Application.Calculations.Engine;
 
-namespace SemigroupApp.UnitTests.Calculation.Engine;
+namespace SemigroupApp.UnitTests.Calculations.Engine;
 
 public sealed class TypeSequenceCalculatorTests
 {
