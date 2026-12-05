@@ -58,6 +58,9 @@ public sealed class NumericalSemigroupCore
     /// <summary>Evaluates the seven research-defined structural classes.</summary>
     public NumericalSemigroupClassifications Classifications => NumericalSemigroupClassifier.Classify(this);
 
+    /// <summary>Computes the D'Anna type sequence and its gap-by-gap filtration trace.</summary>
+    public TypeSequenceResult TypeSequence => TypeSequenceCalculator.Calculate(this);
+
     public long Multiplicity { get; }
     public long FrobeniusNumber { get; }
     public long Conductor { get; }
