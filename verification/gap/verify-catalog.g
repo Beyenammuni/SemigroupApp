@@ -15,7 +15,7 @@ if output = fail then
     Error("Cannot create gap-results.tsv");
 fi;
 
-WriteLine(output, "generators\tgenus\tmultiplicity\tfrobenius\tconductor\ttype\tapery\tgaps\tpseudo_frobenius\ttype_sequence\tsymmetric\tpseudo_symmetric\tmed\tperfect_isolated_gap_test\tarf\tsaturated\ttelescopic");
+WriteLine(output, "generators\tgenus\tmultiplicity\tfrobenius\tconductor\ttype\tapery\tgaps\tfundamental_gaps\tpseudo_frobenius\ttype_sequence\tsymmetric\tpseudo_symmetric\tmed\tperfect_isolated_gap_test\tarf\tsaturated\ttelescopic");
 
 while true do
     line := ReadLine(input);
