@@ -35,11 +35,12 @@ public sealed class NumericalSemigroupClassificationTests
         var result = NumericalSemigroupCore.Create([3, 5]).Classifications;
 
         Assert.False(result.Arf.IsMember);
+        Assert.Equal(7, result.Arf.WitnessValue);
         Assert.Equal(5, result.Arf.WitnessX);
         Assert.Equal(3, result.Arf.WitnessY);
         Assert.False(result.Saturated.IsMember);
-        Assert.Equal(5, result.Saturated.WitnessValue);
-        Assert.Equal(6, result.Saturated.WitnessRequiredValue);
+        Assert.Equal(6, result.Saturated.WitnessValue);
+        Assert.Equal(7, result.Saturated.WitnessRequiredValue);
         Assert.False(result.Perfect.IsMember);
         Assert.Equal(4, result.Perfect.WitnessValue);
         Assert.True(result.Telescopic.IsMember);
