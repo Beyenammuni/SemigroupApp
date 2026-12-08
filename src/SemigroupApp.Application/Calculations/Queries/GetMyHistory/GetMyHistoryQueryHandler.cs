@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using MediatR;
+using SemigroupApp.Application.Calculations;
 using SemigroupApp.Application.Common.Interfaces;
 using SemigroupApp.Application.DTOs;
 
@@ -21,19 +22,9 @@ public sealed class GetMyHistoryQueryHandler(
                 cancellationToken);
 
         return calculations
-            .Select(c => new CalculationHistoryDto(
-                c.Id,
-                JsonSerializer.Deserialize<int[]>(c.GeneratorsJson)
-                    ?? Array.Empty<int>(),
-                c.FrobeniusNumber,
-                c.ElementCount,
-                c.GapCount,
-                c.FundamentalGapCount,
-                c.SmallElementCount,
-                c.IsSymmetric,
-                c.IsPseudoSymmetric,
-                c.IsArf,
-                c.CreatedAt))
+            .Select(c => CalculationResultMapper.CalculationValues
+                .Calculate(JsonSerializer.Deserialize<int[]>(c.GeneratorsJson) ?? [])
+                .ToHistoryDto(c))
             .ToList();
     }
 }

@@ -39,4 +39,4 @@ public sealed record CalculationResultDto(
     int SmallElementCount,
     bool IsSymmetric,
     bool IsPseudoSymmetric,
-    bool? IsArf);
+    bool IsArf);

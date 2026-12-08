@@ -2,6 +2,7 @@
 using MediatR;
 using SemigroupApp.Application.Admin.Calculations.DTOs;
 using SemigroupApp.Application.Common.Interfaces;
+using SemigroupApp.Application.Calculations;
 
 namespace SemigroupApp.Application.Admin.Calculations.Queries.GetAllCalculations;
 
@@ -20,22 +21,9 @@ public sealed class GetAllCalculationsQueryHandler(
                 cancellationToken);
 
         return calculations
-            .Select(c => new AdminCalculationDto(
-                c.Id,
-                c.UserId,
-                c.User.Email,
-                c.User.FullName,
-                JsonSerializer.Deserialize<int[]>(
-                    c.GeneratorsJson) ?? [],
-                c.FrobeniusNumber,
-                c.ElementCount,
-                c.GapCount,
-                c.FundamentalGapCount,
-                c.SmallElementCount,
-                c.IsSymmetric,
-                c.IsPseudoSymmetric,
-                c.IsArf,
-                c.CreatedAt))
+            .Select(c => CalculationResultMapper.CalculationValues
+                .Calculate(JsonSerializer.Deserialize<int[]>(c.GeneratorsJson) ?? [])
+                .ToAdminDto(c))
             .ToList();
     }
 }
