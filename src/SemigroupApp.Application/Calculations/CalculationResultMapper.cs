@@ -25,18 +25,14 @@ internal static class CalculationResultMapper
             var core = NumericalSemigroupCore.Create(generators.Select(value => (long)value));
             var classifications = core.Classifications;
             var frobenius = checked((int)core.FrobeniusNumber);
-            var genus = checked((int)core.Genus);
-            // Number of semigroup elements in [0, F], matching the historical API's
-            // summary field (which includes zero and excludes values above F).
-            var elementsThroughF = checked(frobenius + 1 - genus);
 
             return new CalculationValues(
                 core.InputGenerators.Select(value => checked((int)value)).ToArray(),
                 frobenius,
-                elementsThroughF,
-                genus,
+                checked((int)core.ElementCount),
+                checked((int)core.Genus),
                 core.FundamentalGaps.Count,
-                elementsThroughF,
+                checked((int)core.SmallElementCount),
                 classifications.Symmetric.IsMember,
                 classifications.PseudoSymmetric.IsMember,
                 classifications.Arf.IsMember);

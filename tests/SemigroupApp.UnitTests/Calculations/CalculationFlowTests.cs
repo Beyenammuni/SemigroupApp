@@ -1,8 +1,10 @@
 using System.Text.Json;
+using SemigroupApp.Application.Admin.Calculations.Queries.GetAllCalculations;
 using SemigroupApp.Application.Calculations.Commands.CreateCalculation;
 using SemigroupApp.Application.Calculations.Commands.UpdateCalculation;
 using SemigroupApp.Application.Calculations.Engine;
 using SemigroupApp.Application.Calculations.Queries.GetCalculationById;
+using SemigroupApp.Application.Calculations.Queries.GetMyHistory;
 using SemigroupApp.Application.Common.Interfaces;
 using SemigroupApp.Domain.Models;
 using CalculationEntity = SemigroupApp.Domain.Models.Calculation;
@@ -11,6 +13,51 @@ namespace SemigroupApp.UnitTests.Calculations;
 
 public sealed class CalculationFlowTests
 {
+    [Theory]
+    [InlineData(new[] { 1 }, 0)]
+    [InlineData(new[] { 2, 3 }, 1)]
+    [InlineData(new[] { 3, 4, 5 }, 1)]
+    [InlineData(new[] { 3, 5, 7 }, 1)]
+    [InlineData(new[] { 3, 5 }, 2)]
+    [InlineData(new[] { 5, 7, 9 }, 4)]
+    public async Task Create_UsesNumericalSgpsFundamentalGapDefinition(int[] generators, int expectedCount)
+    {
+        var handler = new CreateCalculationCommandHandler(
+            new TestCurrentUserService { UserId = 12 },
+            new TestCalculationRepository());
+
+        var result = await handler.Handle(new CreateCalculationCommand(generators), default);
+
+        Assert.Equal(expectedCount, result.FundamentalGapCount);
+    }
+
+    [Fact]
+    public void Core_ThreeFiveSevenMatchesNumericalSgpsDefinitions()
+    {
+        var core = NumericalSemigroupCore.Create([3, 5, 7]);
+
+        Assert.Equal(new long[] { 1, 2, 4 }, core.Gaps);
+        Assert.Equal(new long[] { 4 }, core.FundamentalGaps);
+        Assert.Equal(4, core.FrobeniusNumber);
+        Assert.Equal(3, core.Genus);
+        Assert.Equal(2, core.ElementCount);
+        Assert.Equal(3, core.SmallElementCount);
+        Assert.False(core.Classifications.Symmetric.IsMember);
+        Assert.True(core.Classifications.PseudoSymmetric.IsMember);
+        Assert.True(core.Classifications.Arf.IsMember);
+    }
+
+    [Fact]
+    public void Core_UnitSemigroupUsesEmptyFrobeniusIntervalAndIncludesItsConductor()
+    {
+        var core = NumericalSemigroupCore.Create([1]);
+
+        Assert.Equal(-1, core.FrobeniusNumber);
+        Assert.Equal(0, core.ElementCount);
+        Assert.Equal(1, core.SmallElementCount);
+        Assert.Empty(core.FundamentalGaps);
+    }
+
     [Fact]
     public async Task Create_Update_Retrieve_AndSerialize_UseCoreValues()
     {
@@ -21,6 +68,7 @@ public sealed class CalculationFlowTests
         var created = await create.Handle(new CreateCalculationCommand([3, 5]), default);
         var core = NumericalSemigroupCore.Create([3L, 5L]);
 
+        AssertMatchesCore(created, core);
         Assert.Equal(core.FundamentalGaps.Count, created.FundamentalGapCount);
         Assert.Equal(2, created.FundamentalGapCount);
         Assert.Equal(core.Gaps.Count, created.GapCount);
@@ -42,6 +90,7 @@ public sealed class CalculationFlowTests
         var update = new UpdateCalculationCommandHandler(user, repository);
         var updated = await update.Handle(new UpdateCalculationCommand(41, [5, 3, 3]), default);
         Assert.NotNull(updated);
+        AssertMatchesCore(updated!, core);
         Assert.Equal(core.FundamentalGaps.Count, updated!.FundamentalGapCount);
         Assert.Equal("[3,5]", saved.GeneratorsJson);
 
@@ -49,6 +98,7 @@ public sealed class CalculationFlowTests
         var get = new GetCalculationByIdQueryHandler(user, repository);
         var retrieved = await get.Handle(new GetCalculationByIdQuery(41), default);
         Assert.NotNull(retrieved);
+        AssertMatchesCore(retrieved!, core);
         Assert.Equal(core.FundamentalGaps.Count, retrieved!.FundamentalGapCount);
         Assert.Equal(new[] { 3, 5 }, retrieved.Generators);
         var serializedHistory = JsonSerializer.Serialize(retrieved);
@@ -56,6 +106,109 @@ public sealed class CalculationFlowTests
         Assert.NotNull(deserializedHistory);
         Assert.Equal(retrieved.Generators, deserializedHistory!.Generators);
         Assert.Equal(retrieved with { Generators = [] }, deserializedHistory with { Generators = [] });
+    }
+
+    [Fact]
+    public async Task History_AndAdmin_RecalculateEveryFieldForLegacyRows()
+    {
+        var repository = new TestCalculationRepository();
+        var userEntity = new User
+        {
+            Id = 12,
+            FullName = "Test User",
+            Username = "test-user",
+            Email = "test@example.invalid",
+            PasswordHash = "unused"
+        };
+        var legacyRow = new CalculationEntity
+        {
+            Id = 73,
+            UserId = userEntity.Id,
+            User = userEntity,
+            GeneratorsJson = "[3,5,7]",
+            FrobeniusNumber = 0,
+            ElementCount = 0,
+            GapCount = 0,
+            FundamentalGapCount = 0,
+            SmallElementCount = 0,
+            IsSymmetric = true,
+            IsPseudoSymmetric = false,
+            IsArf = true,
+            CreatedAt = DateTime.UtcNow
+        };
+        repository.Items.Add(legacyRow);
+
+        var getByIdHandler = new GetCalculationByIdQueryHandler(
+            new TestCurrentUserService { UserId = userEntity.Id }, repository);
+        var byId = await getByIdHandler.Handle(new GetCalculationByIdQuery(legacyRow.Id), default);
+        Assert.NotNull(byId);
+        AssertMatchesCore(byId!, NumericalSemigroupCore.Create([3, 5, 7]));
+
+        var historyHandler = new GetMyHistoryQueryHandler(
+            new TestCurrentUserService { UserId = userEntity.Id }, repository);
+        var history = Assert.Single(await historyHandler.Handle(new GetMyHistoryQuery(), default));
+        AssertCalculationFields(history.FrobeniusNumber, history.ElementCount, history.GapCount,
+            history.FundamentalGapCount, history.SmallElementCount, history.IsSymmetric,
+            history.IsPseudoSymmetric, history.IsArf);
+
+        var adminHandler = new GetAllCalculationsQueryHandler(repository);
+        var admin = Assert.Single(await adminHandler.Handle(new GetAllCalculationsQuery(), default));
+        AssertCalculationFields(admin.FrobeniusNumber, admin.ElementCount, admin.GapCount,
+            admin.FundamentalGapCount, admin.SmallElementCount, admin.IsSymmetric,
+            admin.IsPseudoSymmetric, admin.IsArf);
+
+        var serializedAdmin = JsonSerializer.Serialize(admin);
+        var deserializedAdmin = JsonSerializer.Deserialize<SemigroupApp.Application.Admin.Calculations.DTOs.AdminCalculationDto>(serializedAdmin);
+        Assert.NotNull(deserializedAdmin);
+        Assert.Equal(admin with { Generators = [] }, deserializedAdmin! with { Generators = [] });
+    }
+
+    private static void AssertCalculationFields(
+        int frobeniusNumber,
+        int elementCount,
+        int gapCount,
+        int fundamentalGapCount,
+        int smallElementCount,
+        bool isSymmetric,
+        bool isPseudoSymmetric,
+        bool isArf)
+    {
+        Assert.Equal(4, frobeniusNumber);
+        Assert.Equal(2, elementCount);
+        Assert.Equal(3, gapCount);
+        Assert.Equal(1, fundamentalGapCount);
+        Assert.Equal(3, smallElementCount);
+        Assert.False(isSymmetric);
+        Assert.True(isPseudoSymmetric);
+        Assert.True(isArf);
+    }
+
+    private static void AssertMatchesCore(
+        SemigroupApp.Application.DTOs.CalculationResultDto result,
+        NumericalSemigroupCore core)
+    {
+        Assert.Equal(core.FrobeniusNumber, result.FrobeniusNumber);
+        Assert.Equal(core.ElementCount, result.ElementCount);
+        Assert.Equal(core.Genus, result.GapCount);
+        Assert.Equal(core.FundamentalGaps.Count, result.FundamentalGapCount);
+        Assert.Equal(core.SmallElementCount, result.SmallElementCount);
+        Assert.Equal(core.Classifications.Symmetric.IsMember, result.IsSymmetric);
+        Assert.Equal(core.Classifications.PseudoSymmetric.IsMember, result.IsPseudoSymmetric);
+        Assert.Equal(core.Classifications.Arf.IsMember, result.IsArf);
+    }
+
+    private static void AssertMatchesCore(
+        SemigroupApp.Application.DTOs.CalculationHistoryDto result,
+        NumericalSemigroupCore core)
+    {
+        Assert.Equal(core.FrobeniusNumber, result.FrobeniusNumber);
+        Assert.Equal(core.ElementCount, result.ElementCount);
+        Assert.Equal(core.Genus, result.GapCount);
+        Assert.Equal(core.FundamentalGaps.Count, result.FundamentalGapCount);
+        Assert.Equal(core.SmallElementCount, result.SmallElementCount);
+        Assert.Equal(core.Classifications.Symmetric.IsMember, result.IsSymmetric);
+        Assert.Equal(core.Classifications.PseudoSymmetric.IsMember, result.IsPseudoSymmetric);
+        Assert.Equal(core.Classifications.Arf.IsMember, result.IsArf);
     }
 
     private sealed class TestCurrentUserService : ICurrentUserService

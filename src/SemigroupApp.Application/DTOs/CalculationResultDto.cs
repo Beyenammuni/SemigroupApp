@@ -10,7 +10,7 @@
 /// Sayısal semigrubun Frobenius sayısı.
 /// </param>
 /// <param name="ElementCount">
-/// Hesaplanan aralıktaki eleman sayısı.
+/// S kümesindeki [0, F] aralığının eleman sayısı.
 /// </param>
 /// <param name="GapCount">
 /// Sayısal semigrubun boşluk sayısı.
@@ -19,7 +19,7 @@
 /// Temel boşlukların sayısı.
 /// </param>
 /// <param name="SmallElementCount">
-/// Küçük elemanların sayısı.
+/// GAP/NumericalSgps tanımına göre iletkenden küçük veya iletkene eşit küçük elemanların sayısı.
 /// </param>
 /// <param name="IsSymmetric">
 /// Semigrubun simetrik olup olmadığını belirtir.

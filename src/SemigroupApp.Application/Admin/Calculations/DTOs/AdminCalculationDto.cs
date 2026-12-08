@@ -22,7 +22,7 @@
 /// Hesaplamanın Frobenius sayısı.
 /// </param>
 /// <param name="ElementCount">
-/// Eleman sayısı.
+/// S kümesindeki [0, F] aralığının eleman sayısı.
 /// </param>
 /// <param name="GapCount">
 /// Boşluk sayısı.
@@ -31,7 +31,7 @@
 /// Temel boşlukların sayısı.
 /// </param>
 /// <param name="SmallElementCount">
-/// Küçük elemanların sayısı.
+/// GAP/NumericalSgps tanımına göre iletkenden küçük veya iletkene eşit küçük elemanların sayısı.
 /// </param>
 /// <param name="IsSymmetric">
 /// Semigrubun simetrik olup olmadığını belirtir.

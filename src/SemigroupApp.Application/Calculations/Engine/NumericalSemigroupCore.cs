@@ -66,6 +66,15 @@ public sealed class NumericalSemigroupCore
     public long Conductor { get; }
     public long Genus { get; }
 
+    /// <summary>Number of semigroup elements in the interval [0, F].</summary>
+    public long ElementCount => FrobeniusNumber < 0 ? 0 : FrobeniusNumber + 1 - Genus;
+
+    /// <summary>
+    /// Number of small elements, meaning elements less than or equal to the
+    /// conductor, following GAP/NumericalSgps.
+    /// </summary>
+    public long SmallElementCount => Conductor + 1 - Genus;
+
     /// <summary>Creates a numerical semigroup from positive integer generators.</summary>
     public static NumericalSemigroupCore Create(IEnumerable<long> generators)
     {
