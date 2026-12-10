@@ -63,31 +63,16 @@ internal static class CalculationResultMapper
             calculation.IsArf = IsArf;
         }
 
-        public CalculationHistoryDto ToHistoryDto(Calculation calculation)
-        {
-            var classifications = GetClassifications(Generators);
-            return new CalculationHistoryDto(
-                calculation.Id, Generators, FrobeniusNumber, ElementCount, GapCount,
-                FundamentalGapCount, SmallElementCount, IsSymmetric, IsPseudoSymmetric,
-                IsArf, classifications.Saturated.IsMember, classifications.Med.IsMember,
-                classifications.Perfect.IsMember, classifications.Telescopic.IsMember,
-                calculation.CreatedAt);
-        }
+        public CalculationHistoryDto ToHistoryDto(Calculation calculation) => new(
+            calculation.Id, Generators, FrobeniusNumber, ElementCount, GapCount,
+            FundamentalGapCount, SmallElementCount, IsSymmetric, IsPseudoSymmetric,
+            IsArf, IsSaturated, IsMed, IsPerfect, IsTelescopic, calculation.CreatedAt);
 
-        public AdminCalculationDto ToAdminDto(Calculation calculation)
-        {
-            var classifications = GetClassifications(Generators);
-            return new AdminCalculationDto(
-                calculation.Id, calculation.UserId, calculation.User.Email,
-                calculation.User.FullName, Generators, FrobeniusNumber,
-                ElementCount, GapCount, FundamentalGapCount, SmallElementCount,
-                IsSymmetric, IsPseudoSymmetric, IsArf,
-                classifications.Saturated.IsMember, classifications.Med.IsMember,
-                classifications.Perfect.IsMember, classifications.Telescopic.IsMember,
-                calculation.CreatedAt);
-        }
-
-        private static NumericalSemigroupClassifications GetClassifications(IEnumerable<int> generators) =>
-            NumericalSemigroupCore.Create(generators.Select(value => (long)value)).Classifications;
+        public AdminCalculationDto ToAdminDto(Calculation calculation) => new(
+            calculation.Id, calculation.UserId, calculation.User.Email,
+            calculation.User.FullName, Generators, FrobeniusNumber,
+            ElementCount, GapCount, FundamentalGapCount, SmallElementCount,
+            IsSymmetric, IsPseudoSymmetric, IsArf, IsSaturated, IsMed,
+            IsPerfect, IsTelescopic, calculation.CreatedAt);
     }
 }
