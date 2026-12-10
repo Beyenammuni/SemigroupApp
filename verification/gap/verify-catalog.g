@@ -1,4 +1,4 @@
-# Independent GAP oracle for C# numerical-semigroup catalogue exports.
+# Independent GAP oracle for the numerical-semigroup generator catalogue.
 # Input: catalog-generators.txt, one canonical comma-separated generator list per line.
 # Output: gap-results.tsv, one independently computed record per input row.
 LoadPackage("numericalsgps");
@@ -34,6 +34,15 @@ while true do
         Error(Concatenation("Invalid numerical semigroup: ", line));
     fi;
 
+    # Keep this explicit loop to avoid relying on anonymous-function parsing.
+    perfectIsolatedGapTest := true;
+    for gapValue in GapsOfNumericalSemigroup(S) do
+        if gapValue > 0 and (gapValue - 1 in S) and (gapValue + 1 in S) then
+            perfectIsolatedGapTest := false;
+            break;
+        fi;
+    od;
+
     values := [
         JoinStringsWithSeparator(List(generators, String), ","),
         String(Genus(S)),
@@ -49,7 +58,7 @@ while true do
         String(IsSymmetric(S)),
         String(IsPseudoSymmetric(S)),
         String(IsMED(S)),
-        String(ForAll(Filtered(GapsOfNumericalSemigroup(S), h -> h > 0), h -> not (h - 1 in S and h + 1 in S))),
+        String(perfectIsolatedGapTest),
         String(IsArf(S)),
         String(IsSaturated(S)),
         String(IsTelescopic(S))
