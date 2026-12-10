@@ -6,12 +6,16 @@ on:
       - main
     paths:
       - "verification/gap/**"
+      - "src/SemigroupApp.Application/Calculations/Engine/**"
+      - "tests/SemigroupApp.UnitTests/Calculation/Engine/**"
       - ".github/workflows/gap-verification.yml"
   pull_request:
     branches:
       - main
     paths:
       - "verification/gap/**"
+      - "src/SemigroupApp.Application/Calculations/Engine/**"
+      - "tests/SemigroupApp.UnitTests/Calculation/Engine/**"
       - ".github/workflows/gap-verification.yml"
   schedule:
     - cron: "0 4 * * 1"
