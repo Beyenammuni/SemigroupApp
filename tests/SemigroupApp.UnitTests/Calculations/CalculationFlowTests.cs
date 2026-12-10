@@ -45,6 +45,38 @@ public sealed class CalculationFlowTests
         Assert.False(core.Classifications.Symmetric.IsMember);
         Assert.True(core.Classifications.PseudoSymmetric.IsMember);
         Assert.True(core.Classifications.Arf.IsMember);
+        Assert.True(core.Classifications.Med.IsMember);
+        Assert.True(core.Classifications.Saturated.IsMember);
+        Assert.False(core.Classifications.Perfect.IsMember);
+        Assert.False(core.Classifications.Telescopic.IsMember);
+    }
+
+    [Fact]
+    public async Task Create_ReturnsAllSevenResearchClassifications()
+    {
+        var handler = new CreateCalculationCommandHandler(
+            new TestCurrentUserService { UserId = 12 },
+            new TestCalculationRepository());
+
+        var result = await handler.Handle(new CreateCalculationCommand([3, 5, 7]), default);
+
+        Assert.False(result.IsSymmetric);
+        Assert.True(result.IsPseudoSymmetric);
+        Assert.True(result.IsArf);
+        Assert.True(result.IsSaturated);
+        Assert.True(result.IsMed);
+        Assert.False(result.IsPerfect);
+        Assert.False(result.IsTelescopic);
+
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(result));
+        var root = json.RootElement;
+        Assert.True(root.GetProperty("isArf").GetBoolean());
+        Assert.True(root.GetProperty("isSaturated").GetBoolean());
+        Assert.True(root.GetProperty("isMed").GetBoolean());
+        Assert.False(root.GetProperty("isPerfect").GetBoolean());
+        Assert.False(root.GetProperty("isTelescopic").GetBoolean());
+        Assert.False(root.GetProperty("isSymmetric").GetBoolean());
+        Assert.True(root.GetProperty("isPseudoSymmetric").GetBoolean());
     }
 
     [Fact]
@@ -149,13 +181,15 @@ public sealed class CalculationFlowTests
         var history = Assert.Single(await historyHandler.Handle(new GetMyHistoryQuery(), default));
         AssertCalculationFields(history.FrobeniusNumber, history.ElementCount, history.GapCount,
             history.FundamentalGapCount, history.SmallElementCount, history.IsSymmetric,
-            history.IsPseudoSymmetric, history.IsArf);
+            history.IsPseudoSymmetric, history.IsArf, history.IsSaturated,
+            history.IsMed, history.IsPerfect, history.IsTelescopic);
 
         var adminHandler = new GetAllCalculationsQueryHandler(repository);
         var admin = Assert.Single(await adminHandler.Handle(new GetAllCalculationsQuery(), default));
         AssertCalculationFields(admin.FrobeniusNumber, admin.ElementCount, admin.GapCount,
             admin.FundamentalGapCount, admin.SmallElementCount, admin.IsSymmetric,
-            admin.IsPseudoSymmetric, admin.IsArf);
+            admin.IsPseudoSymmetric, admin.IsArf, admin.IsSaturated,
+            admin.IsMed, admin.IsPerfect, admin.IsTelescopic);
 
         var serializedAdmin = JsonSerializer.Serialize(admin);
         var deserializedAdmin = JsonSerializer.Deserialize<SemigroupApp.Application.Admin.Calculations.DTOs.AdminCalculationDto>(serializedAdmin);
@@ -171,7 +205,11 @@ public sealed class CalculationFlowTests
         int smallElementCount,
         bool isSymmetric,
         bool isPseudoSymmetric,
-        bool isArf)
+        bool isArf,
+        bool isSaturated,
+        bool isMed,
+        bool isPerfect,
+        bool isTelescopic)
     {
         Assert.Equal(4, frobeniusNumber);
         Assert.Equal(2, elementCount);
@@ -181,6 +219,10 @@ public sealed class CalculationFlowTests
         Assert.False(isSymmetric);
         Assert.True(isPseudoSymmetric);
         Assert.True(isArf);
+        Assert.True(isSaturated);
+        Assert.True(isMed);
+        Assert.False(isPerfect);
+        Assert.False(isTelescopic);
     }
 
     private static void AssertMatchesCore(
@@ -195,6 +237,10 @@ public sealed class CalculationFlowTests
         Assert.Equal(core.Classifications.Symmetric.IsMember, result.IsSymmetric);
         Assert.Equal(core.Classifications.PseudoSymmetric.IsMember, result.IsPseudoSymmetric);
         Assert.Equal(core.Classifications.Arf.IsMember, result.IsArf);
+        Assert.Equal(core.Classifications.Saturated.IsMember, result.IsSaturated);
+        Assert.Equal(core.Classifications.Med.IsMember, result.IsMed);
+        Assert.Equal(core.Classifications.Perfect.IsMember, result.IsPerfect);
+        Assert.Equal(core.Classifications.Telescopic.IsMember, result.IsTelescopic);
     }
 
     private static void AssertMatchesCore(
@@ -209,6 +255,10 @@ public sealed class CalculationFlowTests
         Assert.Equal(core.Classifications.Symmetric.IsMember, result.IsSymmetric);
         Assert.Equal(core.Classifications.PseudoSymmetric.IsMember, result.IsPseudoSymmetric);
         Assert.Equal(core.Classifications.Arf.IsMember, result.IsArf);
+        Assert.Equal(core.Classifications.Saturated.IsMember, result.IsSaturated);
+        Assert.Equal(core.Classifications.Med.IsMember, result.IsMed);
+        Assert.Equal(core.Classifications.Perfect.IsMember, result.IsPerfect);
+        Assert.Equal(core.Classifications.Telescopic.IsMember, result.IsTelescopic);
     }
 
     private sealed class TestCurrentUserService : ICurrentUserService
