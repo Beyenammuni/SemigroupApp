@@ -18,30 +18,37 @@ internal static class CalculationResultMapper
         int SmallElementCount,
         bool IsSymmetric,
         bool IsPseudoSymmetric,
-        bool IsArf)
+        bool IsArf,
+        bool IsSaturated,
+        bool IsMed,
+        bool IsPerfect,
+        bool IsTelescopic)
     {
         public static CalculationValues Calculate(IEnumerable<int> generators)
         {
             var core = NumericalSemigroupCore.Create(generators.Select(value => (long)value));
             var classifications = core.Classifications;
-            var frobenius = checked((int)core.FrobeniusNumber);
 
             return new CalculationValues(
                 core.InputGenerators.Select(value => checked((int)value)).ToArray(),
-                frobenius,
+                checked((int)core.FrobeniusNumber),
                 checked((int)core.ElementCount),
                 checked((int)core.Genus),
                 core.FundamentalGaps.Count,
                 checked((int)core.SmallElementCount),
                 classifications.Symmetric.IsMember,
                 classifications.PseudoSymmetric.IsMember,
-                classifications.Arf.IsMember);
+                classifications.Arf.IsMember,
+                classifications.Saturated.IsMember,
+                classifications.Med.IsMember,
+                classifications.Perfect.IsMember,
+                classifications.Telescopic.IsMember);
         }
 
         public CalculationResultDto ToResultDto() => new(
             Generators, FrobeniusNumber, ElementCount, GapCount,
             FundamentalGapCount, SmallElementCount, IsSymmetric,
-            IsPseudoSymmetric, IsArf);
+            IsPseudoSymmetric, IsArf, IsSaturated, IsMed, IsPerfect, IsTelescopic);
 
         public void ApplyTo(Calculation calculation)
         {
@@ -58,13 +65,14 @@ internal static class CalculationResultMapper
 
         public CalculationHistoryDto ToHistoryDto(Calculation calculation) => new(
             calculation.Id, Generators, FrobeniusNumber, ElementCount, GapCount,
-            FundamentalGapCount, SmallElementCount, IsSymmetric,
-            IsPseudoSymmetric, IsArf, calculation.CreatedAt);
+            FundamentalGapCount, SmallElementCount, IsSymmetric, IsPseudoSymmetric,
+            IsArf, IsSaturated, IsMed, IsPerfect, IsTelescopic, calculation.CreatedAt);
 
         public AdminCalculationDto ToAdminDto(Calculation calculation) => new(
             calculation.Id, calculation.UserId, calculation.User.Email,
             calculation.User.FullName, Generators, FrobeniusNumber,
             ElementCount, GapCount, FundamentalGapCount, SmallElementCount,
-            IsSymmetric, IsPseudoSymmetric, IsArf, calculation.CreatedAt);
+            IsSymmetric, IsPseudoSymmetric, IsArf, IsSaturated, IsMed,
+            IsPerfect, IsTelescopic, calculation.CreatedAt);
     }
 }
