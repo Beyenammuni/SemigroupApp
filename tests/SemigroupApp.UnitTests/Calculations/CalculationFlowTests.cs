@@ -68,7 +68,7 @@ public sealed class CalculationFlowTests
         Assert.False(result.IsPerfect);
         Assert.False(result.IsTelescopic);
 
-        using var json = JsonDocument.Parse(JsonSerializer.Serialize(result));
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(result, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
         var root = json.RootElement;
         Assert.True(root.GetProperty("isArf").GetBoolean());
         Assert.True(root.GetProperty("isSaturated").GetBoolean());
